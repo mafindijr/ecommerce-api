@@ -23,7 +23,9 @@ export class StockReservationExpiryService {
 
     //Run automatically every minute.
 
-    @Cron(CronExpression.EVERY_MINUTE)
+    @Cron(CronExpression.EVERY_MINUTE, {
+        waitForCompletion: true,
+    })
     async handleExpireReservations() {
         this.logger.log('Checking for expired stock reservations...');
         

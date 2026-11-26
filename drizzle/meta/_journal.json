@@ -64,6 +64,27 @@
       "when": 1794605334583,
       "tag": "0008_fearless_lifeguard",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795624214807,
+      "tag": "0009_plain_firedrake",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795640272313,
+      "tag": "0010_acoustic_unicorn",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795725083200,
+      "tag": "0011_petite_odin",
+      "breakpoints": true
     }
   ]
 }

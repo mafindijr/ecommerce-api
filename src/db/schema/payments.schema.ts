@@ -21,11 +21,11 @@ export const paymentStatusEnum = pgEnum('payment_status', [
     'REFUNDED',
 ]);
 
-const paymentProviderEnum = pgEnum('payment_provider', [
+export const paymentProviderEnum = pgEnum('payment_provider', [
     'PAYSTACK',
 ]);
 
-const payments = pgTable(
+export const payments = pgTable(
     'payments',
     {
         id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -43,6 +43,8 @@ const payments = pgTable(
         status: paymentStatusEnum().notNull().default('PENDING'),
 
         authorizationUrl: text(),
+
+        accessCode: varchar({ length: 100 }),
 
         gatewayTransactionId: varchar({ length: 64 }),
 

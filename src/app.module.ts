@@ -9,6 +9,7 @@ import { CartModule } from './cart/cart.module';
 import { OrdersModule } from './orders/orders.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StockReservationsModule } from './stock-reservations/stock-reservations.module';
+import { PaymentsModule } from './payments/payments.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -42,6 +43,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   OrdersModule,
 
   StockReservationsModule,
+
+  PaymentsModule,
 ],
   
 })

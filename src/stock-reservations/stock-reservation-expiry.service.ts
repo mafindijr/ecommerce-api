@@ -27,6 +27,7 @@ export class StockReservationExpiryService {
         waitForCompletion: true,
     })
     async handleExpireReservations() {
+        
         this.logger.log('Checking for expired stock reservations...');
         
 

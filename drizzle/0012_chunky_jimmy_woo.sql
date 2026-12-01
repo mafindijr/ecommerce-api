@@ -1,0 +1,4 @@
+ALTER TABLE "stock_reservations"
+ALTER COLUMN "expiresAt"
+TYPE TIMESTAMP WITH TIME ZONE
+USING "expiresAt" AT TIME ZONE 'UTC';

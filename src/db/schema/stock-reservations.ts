@@ -18,7 +18,10 @@ export const stockReservations = pgTable(
 
         status: reservationStatusEnum().notNull().default('ACTIVE'),
 
-        expiresAt: timestamp().notNull(),
+        expiresAt: timestamp({
+            withTimezone: true,
+            mode: 'date',
+        }).notNull(),
 
         createdAt: timestamp().defaultNow().notNull(),
 

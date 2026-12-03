@@ -7,12 +7,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { and, eq, sql } from 'drizzle-orm';
 
 import { DATABASE_CONNECTION } from '../db/database.module';
 import type { Database } from '../db/database.module';
+import { PaystackService } from './paystack.service';
 
 import {
   orders,
@@ -36,7 +36,8 @@ export class PaymentsService {
   constructor(
     @Inject(DATABASE_CONNECTION)
     private readonly db: Database,
-    private readonly configService: ConfigService,
+    private readonly paystackService: PaystackService,
+
   ) {}
 
   async initializePayment(orderId: number, userId: number) {
@@ -193,47 +194,27 @@ export class PaymentsService {
       };
     }
 
+   
     // Phase 2: Initialize the transaction with Paystack.
 
-    const secretKey = this.configService.getOrThrow<string>(
-      'PAYSTACK_SECRET_KEY',
-    );
-
-    const baseUrl = this.configService
-      .getOrThrow<string>('PAYSTACK_BASE_URL')
-      .replace(/\/+$/, '');
-
     try {
-      const response = await fetch(
-        `${baseUrl}/transaction/initialize`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${secretKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: result.email,
-            amount: result.payment.amount,
-            currency: result.payment.currency,
-            reference: result.payment.reference,
-            metadata: {
-              orderId: String(orderId),
-              paymentId: String(result.payment.id),
-            },
-          }),
+      const data = await this.paystackService.initializeTransaction({
+        email: result.email,
+        amount: result.payment.amount,
+        currency: 'NGN',
+        reference: result.payment.reference,
+        metadata: {
+          orderId: String(orderId),
+          paymentId: String(result.payment.id),
         },
-      );
+      });
 
-      const data =
-        (await response.json()) as PaystackInitializeResponse;
+      // Confirm Paystack returned the expected reference.
 
-      if (!response.ok || !data.status || !data.data) {
-        throw new Error(data.message || 'Paystack initialization failed');
-      }
-
-      if (data.data.reference !== result.payment.reference) {
-        throw new Error('Paystack returned an unexpected payment reference');
+      if (data.reference !== result.payment.reference) {
+        throw new Error(
+          'Paystack returned an unexpected payment reference',
+        );
       }
 
       // Save the checkout details returned by Paystack.
@@ -241,8 +222,8 @@ export class PaymentsService {
       const [updatedPayment] = await this.db
         .update(payments)
         .set({
-          authorizationUrl: data.data.authorization_url,
-          accessCode: data.data.access_code,
+          authorizationUrl: data.authorization_url,
+          accessCode: data.access_code,
           updatedAt: new Date(),
         })
         .where(eq(payments.id, result.payment.id))
@@ -258,7 +239,7 @@ export class PaymentsService {
     } catch (error) {
 
       // Mark the payment attempt as failed if initialization fails.
-      
+
       await this.db
         .update(payments)
         .set({
@@ -277,5 +258,6 @@ export class PaymentsService {
           : 'Unable to initialize payment with Paystack',
       );
     }
+
   }
 }

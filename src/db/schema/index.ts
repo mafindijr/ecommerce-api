@@ -11,3 +11,5 @@ export * from './order-items.shema';
 
 export * from './stock-reservations';
 export * from './reservations-items';
+
+export * from './payments.schema';

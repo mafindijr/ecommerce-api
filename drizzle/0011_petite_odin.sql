@@ -1,0 +1,1 @@
+ALTER TABLE "payments" ADD COLUMN "accessCode" varchar(100);
